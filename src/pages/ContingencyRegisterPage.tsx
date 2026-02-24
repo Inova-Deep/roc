@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent } from 'react'
+import { useMemo, useState } from 'react'
 import { AlertCircle, AlertTriangle, MoreHorizontal, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -27,12 +27,6 @@ function formatDate(date?: string): string {
   return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
-function onRowKeyNavigate(event: KeyboardEvent<HTMLTableRowElement>, go: () => void) {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    go()
-  }
-}
 
 export function ContingencyRegister() {
   const { contingencyPlans, allUsers, currentUser, navigate, stats } = useApp()
@@ -195,10 +189,6 @@ export function ContingencyRegister() {
                   return (
                     <TableRow
                       key={plan.id}
-                      className="table-row-clickable"
-                      tabIndex={0}
-                      onClick={() => navigate({ page: 'contingency-detail', contingencyId: plan.id })}
-                      onKeyDown={event => onRowKeyNavigate(event, () => navigate({ page: 'contingency-detail', contingencyId: plan.id }))}
                     >
                       <TableCell>
                         <span className="ref-cell">{plan.referenceNo}</span>
@@ -218,7 +208,7 @@ export function ContingencyRegister() {
                         {overdue && <span className="badge badge-overdue" style={{ marginLeft: '0.375rem' }}>OVERDUE</span>}
                       </TableCell>
                       <TableCell><ContingencyStatusBadge status={plan.status} /></TableCell>
-                      <TableCell className="table-actions-cell" onClick={e => e.stopPropagation()}>
+                      <TableCell className="table-actions-cell">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button

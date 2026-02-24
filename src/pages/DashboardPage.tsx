@@ -1,19 +1,27 @@
+import { useState } from 'react'
 import {
   Shield, AlertTriangle, Clock, CalendarX, Calendar,
-  CheckCircle2, TrendingUp, ChevronRight,
+  CheckCircle2, TrendingUp, ChevronRight, MoreHorizontal,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
+} from '@/components/ui/dialog'
 import { useApp } from '@/context/AppContext'
 import { RatingBadge } from '@/components/shared/RatingBadge'
+import { StatusBadge } from '@/components/shared/StatusBadge'
 import {
   RISK_MATRIX, RATING_LABEL_ORDER, RATING_LABEL_DISPLAY,
   LIKELIHOOD_LABELS, IMPACT_LABELS, RATING_LABEL_RANK,
   CATEGORY_LABELS, STATUS_LABELS,
-  type LikelihoodScore, type ImpactScore, type RatingLabel,
+  type LikelihoodScore, type ImpactScore, type RatingLabel, type Risk,
 } from '@/types'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -111,72 +119,114 @@ function KpiCard({ title, value, description, icon, state, onClick }: KpiCardPro
 
 function RiskHeatmap() {
   const { risks, navigate } = useApp()
+  const [selectedCell, setSelectedCell] = useState<{ l: LikelihoodScore; i: ImpactScore } | null>(null)
 
-  // Build cell counts for active + monitoring risks
-  const counts: Partial<Record<LikelihoodScore, Partial<Record<ImpactScore, number>>>> = {}
+  // Build per-cell risk arrays for active + monitoring risks
+  const cellRisks: Partial<Record<LikelihoodScore, Partial<Record<ImpactScore, Risk[]>>>> = {}
   for (const risk of risks) {
     if (risk.status !== 'active' && risk.status !== 'monitoring') continue
     const l = risk.inherent.likelihood
     const i = risk.inherent.overallImpact
-    if (!counts[l]) counts[l] = {}
-    counts[l]![i] = (counts[l]![i] ?? 0) + 1
+    if (!cellRisks[l]) cellRisks[l] = {}
+    if (!cellRisks[l]![i]) cellRisks[l]![i] = []
+    cellRisks[l]![i]!.push(risk)
   }
 
   const likelihoods = [5, 4, 3, 2, 1] as LikelihoodScore[]
   const impacts = [1, 2, 3, 4, 5] as ImpactScore[]
 
+  const dialogRisks = selectedCell ? (cellRisks[selectedCell.l]?.[selectedCell.i] ?? []) : []
+  const dialogLabel = selectedCell ? RISK_MATRIX[selectedCell.l][selectedCell.i] : null
+
   return (
-    <Card>
-      <CardHeader className="data-card-header">
-        <CardTitle className="data-card-title">Risk Heatmap</CardTitle>
-        <span className="card-subtitle">Active &amp; Monitoring risks</span>
-      </CardHeader>
-      <CardContent className="heatmap-wrapper">
-        <div className="heatmap-body">
-          <div className="heatmap-y-labels">
-            {likelihoods.map(l => (
-              <div key={l} className="heatmap-y-label">
-                {LIKELIHOOD_LABELS[l]}
-              </div>
-            ))}
-          </div>
-
-          <div className="heatmap-main">
-            {likelihoods.map(l => (
-              <div key={l} className="heatmap-row">
-                {impacts.map(i => {
-                  const label = RISK_MATRIX[l][i]
-                  const count = counts[l]?.[i] ?? 0
-                  return (
-                    <Button
-                      key={i}
-                      type="button"
-                      variant="ghost"
-                      className={`heatmap-cell ${HEATMAP_RATING_CLASS[label]}`}
-                      onClick={() => navigate({ page: 'register' })}
-                      title={`${RATING_LABEL_DISPLAY[label]} - L${l} × I${i}`}
-                      aria-label={`Heatmap cell ${RATING_LABEL_DISPLAY[label]} likelihood ${l} impact ${i}`}
-                    >
-                      {count > 0 ? count : '–'}
-                    </Button>
-                  )
-                })}
-              </div>
-            ))}
-
-            <div className="heatmap-x-labels">
-              {impacts.map(i => (
-                <div key={i} className="heatmap-x-label">{IMPACT_LABELS[i]}</div>
+    <>
+      <Card>
+        <CardHeader className="data-card-header">
+          <CardTitle className="data-card-title">Risk Heatmap</CardTitle>
+          <span className="card-subtitle">Active &amp; Monitoring risks</span>
+        </CardHeader>
+        <CardContent className="heatmap-wrapper">
+          <div className="heatmap-body">
+            <div className="heatmap-y-labels">
+              {likelihoods.map(l => (
+                <div key={l} className="heatmap-y-label">
+                  {LIKELIHOOD_LABELS[l]}
+                </div>
               ))}
             </div>
-          </div>
-        </div>
 
-        <div className="heatmap-axis-row">
-          <span className="heatmap-axis-tag">Impact →</span>
-        </div>
-      </CardContent>
-    </Card>
+            <div className="heatmap-main">
+              {likelihoods.map(l => (
+                <div key={l} className="heatmap-row">
+                  {impacts.map(i => {
+                    const label = RISK_MATRIX[l][i]
+                    const count = cellRisks[l]?.[i]?.length ?? 0
+                    return (
+                      <Button
+                        key={i}
+                        type="button"
+                        variant="ghost"
+                        className={`heatmap-cell ${HEATMAP_RATING_CLASS[label]}${count === 0 ? ' heatmap-cell-empty' : ''}`}
+                        onClick={() => count > 0 && setSelectedCell({ l, i })}
+                        aria-label={`${RATING_LABEL_DISPLAY[label]} — likelihood ${LIKELIHOOD_LABELS[l]}, impact ${IMPACT_LABELS[i]}${count > 0 ? `, ${count} risk${count !== 1 ? 's' : ''}` : ''}`}
+                        aria-disabled={count === 0}
+                      >
+                        {count > 0 ? count : '–'}
+                      </Button>
+                    )
+                  })}
+                </div>
+              ))}
+
+              <div className="heatmap-x-labels">
+                {impacts.map(i => (
+                  <div key={i} className="heatmap-x-label">{IMPACT_LABELS[i]}</div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="heatmap-axis-row">
+            <span className="heatmap-axis-tag">Impact →</span>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Dialog open={selectedCell !== null} onOpenChange={open => { if (!open) setSelectedCell(null) }}>
+        <DialogContent className="heatmap-dialog">
+          <DialogHeader>
+            <DialogTitle>
+              {dialogLabel ? RATING_LABEL_DISPLAY[dialogLabel] : ''} Risks
+            </DialogTitle>
+            {selectedCell && (
+              <DialogDescription className="heatmap-dialog-subtitle">
+                Likelihood: {LIKELIHOOD_LABELS[selectedCell.l]} · Impact: {IMPACT_LABELS[selectedCell.i]}
+              </DialogDescription>
+            )}
+          </DialogHeader>
+          <div className="heatmap-dialog-list">
+            {dialogRisks.map(risk => (
+              <Button
+                key={risk.id}
+                variant="ghost"
+                className="heatmap-dialog-item"
+                onClick={() => {
+                  navigate({ page: 'register-detail', riskId: risk.id })
+                  setSelectedCell(null)
+                }}
+              >
+                <span className="heatmap-dialog-item-ref">{risk.referenceNo}</span>
+                <span className="heatmap-dialog-item-title" title={risk.title}>{risk.title}</span>
+                <div className="heatmap-dialog-item-badges">
+                  <RatingBadge label={risk.inherent.label} score={risk.inherent.score} />
+                  <StatusBadge status={risk.status} />
+                </div>
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 
@@ -336,28 +386,32 @@ function TopRisks() {
                 <TableHead>Rating</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Next Review</TableHead>
+                <TableHead className="table-actions-header">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {topRisks.map(risk => (
-                <TableRow
-                  key={risk.id}
-                  className="table-row-clickable"
-                  tabIndex={0}
-                  onClick={() => navigate({ page: 'register-detail', riskId: risk.id })}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      navigate({ page: 'register-detail', riskId: risk.id })
-                    }
-                  }}
-                >
+                <TableRow key={risk.id}>
                   <TableCell><span className="ref-cell">{risk.referenceNo}</span></TableCell>
                   <TableCell><span className="cell-truncate" title={risk.title}>{risk.title}</span></TableCell>
                   <TableCell><span className="top-risk-category">{CATEGORY_LABELS[risk.category]}</span></TableCell>
                   <TableCell><RatingBadge label={risk.inherent.label} score={risk.inherent.score} /></TableCell>
                   <TableCell><span className="top-risk-status">{STATUS_LABELS[risk.status]}</span></TableCell>
                   <TableCell><span className="top-risk-date">{formatDate(risk.nextReviewDate)}</span></TableCell>
+                  <TableCell className="table-actions-cell">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="table-action-btn" aria-label="Row actions">
+                          <MoreHorizontal className="icon-xs" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => navigate({ page: 'register-detail', riskId: risk.id })}>
+                          View
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

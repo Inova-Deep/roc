@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useCallback, type KeyboardEvent } from 'react'
+import { useState, useMemo, useRef, useCallback } from 'react'
 import { Plus, Download, Lock, ArrowUpDown, ArrowUp, ArrowDown, AlertCircle, MoreHorizontal, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -55,12 +55,6 @@ function SortIcon({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortKey; s
     : <ArrowDown className="icon-xs" />
 }
 
-function onRowKeyNavigate(event: KeyboardEvent<HTMLTableRowElement>, go: () => void) {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    go()
-  }
-}
 
 // ── Main component ─────────────────────────────────────────────────────────────
 
@@ -392,10 +386,6 @@ export function RegisterPage() {
                   return (
                     <TableRow
                       key={risk.id}
-                      className="table-row-clickable"
-                      tabIndex={0}
-                      onClick={() => navigate({ page: 'register-detail', riskId: risk.id })}
-                      onKeyDown={(event) => onRowKeyNavigate(event, () => navigate({ page: 'register-detail', riskId: risk.id }))}
                     >
                       <TableCell className="ref-cell">{risk.referenceNo}</TableCell>
 
@@ -439,7 +429,7 @@ export function RegisterPage() {
                         {formatDate(risk.nextReviewDate)}
                       </TableCell>
 
-                      <TableCell className="table-actions-cell" onClick={e => e.stopPropagation()}>
+                      <TableCell className="table-actions-cell">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="table-action-btn" aria-label="Row actions">

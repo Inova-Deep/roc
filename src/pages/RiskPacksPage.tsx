@@ -142,10 +142,6 @@ export function RiskPacksPage() {
                   return (
                     <TableRow
                       key={pack.id}
-                      className="table-row-clickable"
-                      tabIndex={0}
-                      onClick={() => navigate({ page: 'risk-pack-detail', packId: pack.id })}
-                      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate({ page: 'risk-pack-detail', packId: pack.id }) } }}
                     >
                       <TableCell>
                         <span className="cell-truncate font-medium" title={pack.name}>{pack.name}</span>
@@ -163,7 +159,7 @@ export function RiskPacksPage() {
                       <TableCell>{owner?.name ?? '—'}</TableCell>
                       <TableCell>v{pack.version}</TableCell>
                       <TableCell>{formatDate(pack.lastModifiedDate)}</TableCell>
-                      <TableCell className="table-actions-cell" onClick={e => e.stopPropagation()}>
+                      <TableCell className="table-actions-cell">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="table-action-btn" aria-label="Pack actions">

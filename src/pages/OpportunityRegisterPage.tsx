@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent } from 'react'
+import { useMemo, useState } from 'react'
 import {
   AlertCircle,
   ArrowDown,
@@ -63,12 +63,6 @@ function SortIcon({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortKey; s
   return sortDir === 'asc' ? <ArrowUp className="icon-xs" /> : <ArrowDown className="icon-xs" />
 }
 
-function onRowKeyNavigate(event: KeyboardEvent<HTMLTableRowElement>, go: () => void) {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    go()
-  }
-}
 
 export function OpportunityRegister() {
   const { opportunities, allUsers, currentUser, navigate } = useApp()
@@ -311,10 +305,6 @@ export function OpportunityRegister() {
                       return (
                         <TableRow
                           key={opp.id}
-                          className="table-row-clickable"
-                          tabIndex={0}
-                          onClick={() => navigate({ page: 'opportunity-detail', opportunityId: opp.id })}
-                          onKeyDown={event => onRowKeyNavigate(event, () => navigate({ page: 'opportunity-detail', opportunityId: opp.id }))}
                         >
                           <TableCell className="opportunity-col-id">
                             <span className="ref-cell">{opp.referenceNo}</span>
@@ -354,7 +344,7 @@ export function OpportunityRegister() {
                           </TableCell>
                           <TableCell className={`opportunity-col-date${targetOverdue ? ' overdue-date' : ''}`}>{formatDate(opp.targetDueDate)}</TableCell>
                           <TableCell className="opportunity-col-status"><OpportunityStatusBadge status={opp.status} /></TableCell>
-                          <TableCell className="table-actions-cell opportunity-col-actions" onClick={event => event.stopPropagation()}>
+                          <TableCell className="table-actions-cell opportunity-col-actions">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button

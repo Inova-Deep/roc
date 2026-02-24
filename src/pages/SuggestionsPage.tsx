@@ -353,30 +353,27 @@ export function SuggestionsPage() {
 
                   return (
                     <>
-                      <TableRow
-                        key={sug.id}
-                        className="table-row-clickable"
-                        tabIndex={0}
-                        onClick={() => setExpandedId(prev => (prev === sug.id ? null : sug.id))}
-                        onKeyDown={e => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            setExpandedId(prev => (prev === sug.id ? null : sug.id))
-                          }
-                        }}
-                      >
+                      <TableRow key={sug.id}>
                         <TableCell>
-                          {isExpanded
-                            ? <ChevronDown className="icon-xs" />
-                            : <ChevronRight className="icon-xs" />
-                          }
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="table-action-btn"
+                            aria-label={isExpanded ? 'Collapse details' : 'Expand details'}
+                            onClick={() => setExpandedId(prev => (prev === sug.id ? null : sug.id))}
+                          >
+                            {isExpanded
+                              ? <ChevronDown className="icon-xs" />
+                              : <ChevronRight className="icon-xs" />
+                            }
+                          </Button>
                         </TableCell>
                         <TableCell>{formatDate(sug.submittedDate)}</TableCell>
                         <TableCell>{submitter?.name ?? '—'}</TableCell>
                         <TableCell><span className="cell-truncate" title={sug.title}>{sug.title}</span></TableCell>
                         <TableCell>{sug.location || '—'}</TableCell>
                         <TableCell><SuggestionStatusBadge status={sug.status} /></TableCell>
-                        <TableCell className="table-actions-cell" onClick={e => e.stopPropagation()}>
+                        <TableCell className="table-actions-cell">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon" className="table-action-btn" aria-label="Suggestion actions">
