@@ -1,0 +1,9 @@
+services:
+  roc-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: inova/roc:${ROC_TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "${ROC_HTTP_PORT:-18040}:80"
