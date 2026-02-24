@@ -1,6 +1,5 @@
 import {
-  Lightbulb, Lock, TrendingUp,
-  CheckCircle2, FolderOpen, ListChecks, BarChart2, Settings,
+  BarChart2, Settings,
 } from 'lucide-react'
 import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
@@ -8,13 +7,33 @@ import { PlaceholderPage } from '@/components/shared/PlaceholderPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { RiskDetailPage } from '@/pages/RiskDetailPage'
-import { ContingencyRegister } from '@/components/contingency/ContingencyRegister'
-import { ContingencyDetail } from '@/components/contingency/ContingencyDetail'
+import { SuggestionsPage } from '@/pages/SuggestionsPage'
+import { ConfidentialRisksPage } from '@/pages/ConfidentialRisksPage'
+import { OpportunityRegister } from '@/pages/OpportunityRegisterPage'
+import { OpportunityDetail } from '@/pages/OpportunityDetailPage'
+import { ContingencyRegister } from '@/pages/ContingencyRegisterPage'
+import { ContingencyDetail } from '@/pages/ContingencyDetailPage'
+import { ApprovalsPage } from '@/pages/ApprovalsPage'
+import { RiskPacksPage } from '@/pages/RiskPacksPage'
+import { RiskPackDetailPage } from '@/pages/RiskPackDetailPage'
+import { ActionsPage } from '@/pages/ActionsPage'
+
+function RiskPackDetailRoute() {
+  const { packId } = useParams<{ packId: string }>()
+  if (!packId) return <Navigate to="/risk-packs" replace />
+  return <RiskPackDetailPage packId={packId} />
+}
 
 function ContingencyDetailRoute() {
   const { contingencyId } = useParams<{ contingencyId: string }>()
-  if (!contingencyId) return <Navigate to="/contingency/register" replace />
+  if (!contingencyId) return <Navigate to="/contingency" replace />
   return <ContingencyDetail planId={contingencyId} />
+}
+
+function OpportunityDetailRoute() {
+  const { opportunityId } = useParams<{ opportunityId: string }>()
+  if (!opportunityId) return <Navigate to="/opportunities/register" replace />
+  return <OpportunityDetail oppId={opportunityId} />
 }
 
 function AppRoutes() {
@@ -27,103 +46,22 @@ function AppRoutes() {
       <Route path="/risk/register" element={<RegisterPage />} />
       <Route path="/risk/register/new" element={<RiskDetailPage />} />
       <Route path="/risk/register/:riskId" element={<RiskDetailPage />} />
-      <Route
-        path="/risk/suggestions"
-        element={(
-          <PlaceholderPage
-            title="Risk Suggestions"
-            description="Reporter intake queue and Expert triage."
-            icon={<Lightbulb className="placeholder-icon" />}
-            moduleName="Coming Soon"
-          />
-        )}
-      />
-      <Route
-        path="/risk/confidential"
-        element={(
-          <PlaceholderPage
-            title="Confidential Risks"
-            description="Restricted view of confidential risk items."
-            icon={<Lock className="placeholder-icon" />}
-            moduleName="Coming Soon"
-          />
-        )}
-      />
+      <Route path="/risk/suggestions" element={<SuggestionsPage />} />
+      <Route path="/risk/confidential" element={<ConfidentialRisksPage />} />
 
       <Route path="/opportunities" element={<Navigate to="/opportunities/register" replace />} />
-      <Route
-        path="/opportunities/register"
-        element={(
-          <PlaceholderPage
-            title="Opportunity Register"
-            description="F×B scored opportunity register with lifecycle management."
-            icon={<TrendingUp className="placeholder-icon" />}
-            moduleName="Opportunity Register"
-          />
-        )}
-      />
-      <Route
-        path="/opportunities/:opportunityId"
-        element={(
-          <PlaceholderPage
-            title="Opportunity Detail"
-            description="Full opportunity detail with scoring, implementation, and approvals."
-            icon={<TrendingUp className="placeholder-icon" />}
-            moduleName="Opportunity Register"
-          />
-        )}
-      />
+      <Route path="/opportunities/register" element={<OpportunityRegister />} />
+      <Route path="/opportunities/:opportunityId" element={<OpportunityDetailRoute />} />
 
-      <Route path="/contingency" element={<Navigate to="/contingency/register" replace />} />
-      <Route path="/contingency/register" element={<ContingencyRegister />} />
+      <Route path="/contingency" element={<ContingencyRegister />} />
       <Route path="/contingency/:contingencyId" element={<ContingencyDetailRoute />} />
 
-      <Route
-        path="/approvals"
-        element={(
-          <PlaceholderPage
-            title="Approval Queue"
-            description="Register-agnostic approval queue covering Risk publish, closure, and Opportunity closure."
-            icon={<CheckCircle2 className="placeholder-icon" />}
-            moduleName="Coming Soon"
-          />
-        )}
-      />
+      <Route path="/approvals" element={<ApprovalsPage />} />
 
-      <Route
-        path="/risk-packs"
-        element={(
-          <PlaceholderPage
-            title="Risk Packs"
-            description="Build and manage client/job-specific risk packs from closed risks."
-            icon={<FolderOpen className="placeholder-icon" />}
-            moduleName="Coming Soon"
-          />
-        )}
-      />
-      <Route
-        path="/risk-packs/:packId"
-        element={(
-          <PlaceholderPage
-            title="Risk Pack Detail"
-            description="Pack builder — select risks, tailor, and generate."
-            icon={<FolderOpen className="placeholder-icon" />}
-            moduleName="Coming Soon"
-          />
-        )}
-      />
+      <Route path="/risk-packs" element={<RiskPacksPage />} />
+      <Route path="/risk-packs/:packId" element={<RiskPackDetailRoute />} />
 
-      <Route
-        path="/actions"
-        element={(
-          <PlaceholderPage
-            title="Actions"
-            description="Unified action tracker across Risk, Opportunities, and Contingency Plans."
-            icon={<ListChecks className="placeholder-icon" />}
-            moduleName="Coming Soon"
-          />
-        )}
-      />
+      <Route path="/actions" element={<ActionsPage />} />
 
       <Route
         path="/reports"

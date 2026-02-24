@@ -1,8 +1,9 @@
-import { useState, useMemo, useRef, useCallback } from 'react'
+import { useState, useMemo, useRef, useCallback, type KeyboardEvent } from 'react'
 import { Plus, Download, Lock, ArrowUpDown, ArrowUp, ArrowDown, AlertCircle, MoreHorizontal, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
@@ -48,10 +49,17 @@ const STATUS_ORDER: Record<RiskStatus, number> = {
 // ── Sub-components ─────────────────────────────────────────────────────────────
 
 function SortIcon({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortKey; sortDir: SortDir }) {
-  if (col !== sortKey) return <ArrowUpDown className="icon-xs" style={{ opacity: 0.4 }} />
+  if (col !== sortKey) return <ArrowUpDown className="icon-xs sort-icon-muted" />
   return sortDir === 'asc'
     ? <ArrowUp className="icon-xs" />
     : <ArrowDown className="icon-xs" />
+}
+
+function onRowKeyNavigate(event: KeyboardEvent<HTMLTableRowElement>, go: () => void) {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    go()
+  }
 }
 
 // ── Main component ─────────────────────────────────────────────────────────────
@@ -257,7 +265,7 @@ export function RegisterPage() {
           />
 
           <Select value={statusFilter} onValueChange={v => setStatusFilter(v as typeof statusFilter)}>
-            <SelectTrigger style={{ width: 180 }}>
+            <SelectTrigger className="filter-select-wide">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -272,7 +280,7 @@ export function RegisterPage() {
           </Select>
 
           <Select value={ratingFilter} onValueChange={v => setRatingFilter(v as typeof ratingFilter)}>
-            <SelectTrigger style={{ width: 160 }}>
+            <SelectTrigger className="filter-select-medium">
               <SelectValue placeholder="All Ratings" />
             </SelectTrigger>
             <SelectContent>
@@ -286,7 +294,7 @@ export function RegisterPage() {
           </Select>
 
           <Select value={categoryFilter} onValueChange={v => setCategoryFilter(v as typeof categoryFilter)}>
-            <SelectTrigger style={{ width: 180 }}>
+            <SelectTrigger className="filter-select-wide">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
@@ -298,7 +306,7 @@ export function RegisterPage() {
           </Select>
 
           <Select value={siteFilter} onValueChange={v => setSiteFilter(v)}>
-            <SelectTrigger style={{ width: 160 }}>
+            <SelectTrigger className="filter-select-medium">
               <SelectValue placeholder="All Sites" />
             </SelectTrigger>
             <SelectContent>
@@ -310,20 +318,22 @@ export function RegisterPage() {
           </Select>
 
           <div className="filter-bar-checkboxes">
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.875rem', cursor: 'pointer' }}>
+            <Label htmlFor="register-overdue-actions" className="filter-checkbox-label">
               <Checkbox
+                id="register-overdue-actions"
                 checked={overdueActions}
                 onCheckedChange={v => setOverdueActions(Boolean(v))}
               />
               Overdue actions
-            </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.875rem', cursor: 'pointer' }}>
+            </Label>
+            <Label htmlFor="register-reviews-overdue" className="filter-checkbox-label">
               <Checkbox
+                id="register-reviews-overdue"
                 checked={reviewsOverdue}
                 onCheckedChange={v => setReviewsOverdue(Boolean(v))}
               />
               Reviews overdue
-            </label>
+            </Label>
           </div>
 
           {hasActiveFilters && (
@@ -344,42 +354,29 @@ export function RegisterPage() {
             <Table className="dense-table">
               <TableHeader>
                 <TableRow>
-                  <TableHead
-                    className="sortable-col"
-                    onClick={() => toggleSort('ref')}
-                    style={{ width: 100 }}
-                  >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <TableHead className="sortable-col register-ref-head">
+                    <Button variant="ghost" size="sm" className="table-sort-btn" onClick={() => toggleSort('ref')}>
                       Ref <SortIcon col="ref" sortKey={sortKey} sortDir={sortDir} />
-                    </span>
+                    </Button>
                   </TableHead>
-                  <TableHead style={{ width: '30%' }}>Title</TableHead>
+                  <TableHead className="register-title-head">Title</TableHead>
                   <TableHead>Category</TableHead>
-                  <TableHead
-                    className="sortable-col"
-                    onClick={() => toggleSort('rating')}
-                  >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <TableHead className="sortable-col">
+                    <Button variant="ghost" size="sm" className="table-sort-btn" onClick={() => toggleSort('rating')}>
                       Inherent Rating <SortIcon col="rating" sortKey={sortKey} sortDir={sortDir} />
-                    </span>
+                    </Button>
                   </TableHead>
-                  <TableHead
-                    className="sortable-col"
-                    onClick={() => toggleSort('status')}
-                  >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <TableHead className="sortable-col">
+                    <Button variant="ghost" size="sm" className="table-sort-btn" onClick={() => toggleSort('status')}>
                       Status <SortIcon col="status" sortKey={sortKey} sortDir={sortDir} />
-                    </span>
+                    </Button>
                   </TableHead>
                   <TableHead>Owner</TableHead>
                   <TableHead>Actions</TableHead>
-                  <TableHead
-                    className="sortable-col"
-                    onClick={() => toggleSort('nextReview')}
-                  >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <TableHead className="sortable-col">
+                    <Button variant="ghost" size="sm" className="table-sort-btn" onClick={() => toggleSort('nextReview')}>
                       Next Review <SortIcon col="nextReview" sortKey={sortKey} sortDir={sortDir} />
-                    </span>
+                    </Button>
                   </TableHead>
                   <TableHead className="table-actions-header">Actions</TableHead>
                 </TableRow>
@@ -395,19 +392,21 @@ export function RegisterPage() {
                   return (
                     <TableRow
                       key={risk.id}
-                      style={{ cursor: 'pointer' }}
+                      className="table-row-clickable"
+                      tabIndex={0}
                       onClick={() => navigate({ page: 'register-detail', riskId: risk.id })}
+                      onKeyDown={(event) => onRowKeyNavigate(event, () => navigate({ page: 'register-detail', riskId: risk.id }))}
                     >
                       <TableCell className="ref-cell">{risk.referenceNo}</TableCell>
 
                       <TableCell>
                         <div className="title-cell-inner">
-                          {risk.isConfidential && <Lock className="icon-xs" style={{ color: 'var(--text-caption)', flexShrink: 0 }} />}
+                          {risk.isConfidential && <Lock className="icon-xs lock-icon-muted" />}
                           <span className="title-cell-text">{risk.title}</span>
                         </div>
                       </TableCell>
 
-                      <TableCell style={{ whiteSpace: 'nowrap' }}>
+                      <TableCell className="register-category-cell">
                         {CATEGORY_LABELS[risk.category]}
                       </TableCell>
 
@@ -432,7 +431,7 @@ export function RegisterPage() {
                         {overdueActionCount > 0 ? (
                           <span className="badge badge-critical">{overdueActionCount} overdue</span>
                         ) : (
-                          <span style={{ color: 'var(--text-caption)' }}>{risk.actions.length} total</span>
+                          <span className="muted-text">{risk.actions.length} total</span>
                         )}
                       </TableCell>
 

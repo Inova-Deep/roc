@@ -3,9 +3,9 @@ import { createContext, useContext, useState, useCallback, useMemo, type ReactNo
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   type User, type Risk, type RiskSuggestion, type RiskPack,
-  type Opportunity, type ContingencyPlan,
+  type Opportunity, type ContingencyPlan, isTestOverdue,
   type AppView, pathToView, viewToPath,
-  REVIEW_CADENCE_DEFAULTS, isTestOverdue,
+  REVIEW_CADENCE_DEFAULTS,
 } from '../types'
 import {
   MOCK_USERS, MOCK_RISKS, MOCK_SUGGESTIONS, MOCK_RISK_PACKS,
@@ -73,9 +73,8 @@ interface DashboardStats {
   // Opportunity module
   pendingOpportunityClosureApprovals: number
   openOpportunities: number
-  // Contingency module
+  // Contingency Plans module
   overdueTests: number
-  activePlans: number
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -114,14 +113,6 @@ function nextOppRef(opportunities: Opportunity[]): string {
     .filter(n => !isNaN(n))
   const max = nums.length ? Math.max(...nums) : 0
   return `OPP-${String(max + 1).padStart(4, '0')}`
-}
-
-function nextCpRef(plans: ContingencyPlan[]): string {
-  const nums = plans
-    .map(p => parseInt(p.referenceNo.replace('CP-', ''), 10))
-    .filter(n => !isNaN(n))
-  const max = nums.length ? Math.max(...nums) : 0
-  return `CP-${String(max + 1).padStart(4, '0')}`
 }
 
 function computeStats(
@@ -167,7 +158,6 @@ function computeStats(
   const pendingOpportunityClosureApprovals = opportunities.filter(o => o.status === 'pending_closure_approval').length
 
   // Contingency stats
-  const activePlans = contingencyPlans.filter(p => p.status === 'active' || p.status === 'monitoring').length
   const overdueTests = contingencyPlans.filter(p => isTestOverdue(p)).length
 
   return {
@@ -179,7 +169,6 @@ function computeStats(
     pendingOpportunityClosureApprovals,
     openOpportunities,
     overdueTests,
-    activePlans,
   }
 }
 
@@ -304,13 +293,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const getOpportunity = useCallback((id: string) => opportunities.find(o => o.id === id), [opportunities])
 
-  // ── Contingency Plans ──────────────────────────────────────────────────────
+  // ── Contingency Plans ───────────────────────────────────────────────────────
 
   const addContingencyPlan = useCallback((partial: Omit<ContingencyPlan, 'id' | 'referenceNo' | 'raisedDate' | 'lastModifiedDate' | 'testHistory'>): ContingencyPlan => {
+    const nums = contingencyPlans
+      .map(p => parseInt(p.referenceNo.replace('CP-', ''), 10))
+      .filter(n => !isNaN(n))
+    const max = nums.length ? Math.max(...nums) : 0
+    const referenceNo = `CP-${String(max + 1).padStart(4, '0')}`
+
     const plan: ContingencyPlan = {
       ...partial,
       id: newId('cp'),
-      referenceNo: nextCpRef(contingencyPlans),
+      referenceNo,
       testHistory: [],
       raisedDate: today(),
       lastModifiedDate: today(),

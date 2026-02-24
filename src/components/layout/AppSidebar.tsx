@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  LayoutDashboard, Shield, Lightbulb, Lock, TrendingUp, Layers,
+  LayoutDashboard, Shield, Lightbulb, Lock, TrendingUp, ClipboardList,
   CheckCircle2, FolderOpen, ListChecks, BarChart2, Settings, RotateCcw,
 } from 'lucide-react'
 import {
@@ -58,7 +58,7 @@ function NavItem({ icon, label, page, badgeCount, badgeVariant, activePage, onNa
 }
 
 export function AppSidebar() {
-  const { view, navigate, currentUser, setCurrentUser, allUsers, stats, resetData } = useApp()
+  const { view, navigate, currentUser, setCurrentUser, allUsers, stats, resetData, suggestions } = useApp()
   const activePage = view.page
 
   const [resetOpen, setResetOpen] = useState(false)
@@ -75,16 +75,16 @@ export function AppSidebar() {
 
   const canSeeAdmin = currentUser.role === 'admin'
 
-  const receivedSuggestions = 0 // will be wired from context in suggestions page
+  const receivedSuggestions = suggestions.filter(s => s.status === 'received').length
 
   return (
     <Sidebar>
       {/* Brand */}
-      <div style={{ padding: '1rem 1.25rem 0.5rem', borderBottom: 'var(--border-subtle)' }}>
-        <span style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-heading)' }}>
+      <div className="sidebar-brand">
+        <span className="sidebar-brand-title">
           DML QHSE
         </span>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-caption)', display: 'block' }}>
+        <span className="sidebar-brand-subtitle">
           Deep Manufacturing Ltd
         </span>
       </div>
@@ -155,7 +155,7 @@ export function AppSidebar() {
           <p className="nav-sub-label">Contingency Plans</p>
           <SidebarMenu>
             <NavItem
-              icon={<Layers className="icon-sm" />}
+              icon={<ClipboardList className="icon-sm" />}
               label="Contingency Plans"
               page="contingency-register"
               badgeCount={stats.overdueTests}
@@ -164,6 +164,7 @@ export function AppSidebar() {
               onNavigate={onNavigate}
             />
           </SidebarMenu>
+
         </SidebarGroup>
 
         <Separator />
@@ -230,7 +231,7 @@ export function AppSidebar() {
         <div className="sidebar-footer">
           {/* Role switcher */}
           <div>
-            <p style={{ fontSize: '0.6875rem', color: 'var(--text-caption)', marginBottom: '0.25rem' }}>
+            <p className="sidebar-viewing-label">
               Viewing as
             </p>
             <Select
@@ -240,7 +241,7 @@ export function AppSidebar() {
                 if (user) setCurrentUser(user)
               }}
             >
-              <SelectTrigger style={{ fontSize: '0.8125rem' }}>
+              <SelectTrigger className="sidebar-role-trigger">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -256,7 +257,7 @@ export function AppSidebar() {
           {/* Reset demo data */}
           <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
             <AlertDialogTrigger asChild>
-              <Button variant="outline" size="sm" style={{ width: '100%', justifyContent: 'center' }}>
+              <Button variant="outline" size="sm" className="sidebar-reset-btn">
                 <RotateCcw className="icon-xs" />
                 Reset Demo Data
               </Button>

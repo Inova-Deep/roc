@@ -29,20 +29,20 @@ export type SuggestionStatus = 'received' | 'needs_more_info' | 'converted' | 'r
 export type PackStatus = 'draft' | 'submitted' | 'revised'
 
 // ─── Navigation ───────────────────────────────────────────────────────────────
-// Three-module app: Risk (built), Opportunities (placeholder), Contingency (placeholder)
+// App navigation map
 
 export type AppPage =
   // Top-level
   | 'dashboard'
-  // Risk module (fully built)
+  // Risk module
   | 'register'
   | 'register-detail'
   | 'suggestions'
   | 'confidential-risks'
-  // Opportunities module (placeholder — docs/opportunity/ to be populated)
+  // Opportunities module
   | 'opportunity-register'
   | 'opportunity-detail'
-  // Contingency Plans module (placeholder — docs/contingency/ to be populated)
+  // Contingency Plans module
   | 'contingency-register'
   | 'contingency-detail'
   // Cross-register top-level sections
@@ -89,10 +89,10 @@ export function viewToPath(view: AppView): string {
       if (view.opportunityId) return `/opportunities/${encodeURIComponent(view.opportunityId)}`
       return '/opportunities/register'
     case 'contingency-register':
-      return '/contingency/register'
+      return '/contingency'
     case 'contingency-detail':
       if (view.contingencyId) return `/contingency/${encodeURIComponent(view.contingencyId)}`
-      return '/contingency/register'
+      return '/contingency'
     case 'approvals':
       return '/approvals'
     case 'risk-packs':
@@ -130,7 +130,7 @@ export function pathToView(pathname: string): AppView {
     return opportunityId ? { page: 'opportunity-detail', opportunityId } : { page: 'opportunity-register' }
   }
 
-  if (path === '/contingency/register') return { page: 'contingency-register' }
+  if (path === '/contingency') return { page: 'contingency-register' }
   if (path.startsWith('/contingency/')) {
     const contingencyId = decodeURIComponent(path.slice('/contingency/'.length))
     return contingencyId ? { page: 'contingency-detail', contingencyId } : { page: 'contingency-register' }
@@ -526,8 +526,16 @@ export const OPPORTUNITY_CATEGORY_RANK: Record<OpportunityCategory, number> = {
 // ─── Contingency Plans module ─────────────────────────────────────────────────
 
 export type ContingencyStatus = 'draft' | 'active' | 'monitoring' | 'archived' | 'suspended'
+
 export type TestFrequency = 'monthly' | 'quarterly' | 'bi_annually' | 'annually'
-export type TestMethod = 'tabletop_exercise' | 'live_test' | 'walkthrough' | 'desktop_review' | 'simulation'
+
+export type TestMethod =
+  | 'tabletop_exercise'
+  | 'live_test'
+  | 'walkthrough'
+  | 'desktop_review'
+  | 'simulation'
+
 export type TestResult = 'passed' | 'passed_with_findings' | 'failed'
 
 export interface ContingencyTestRecord {
@@ -537,20 +545,19 @@ export interface ContingencyTestRecord {
   result: TestResult
   evidenceNotes: string
   testedById: string
-  nextTestDue: string
+  nextTestDue: string   // next test due set at time of recording
 }
 
 /** Excel-aligned fields per docs/contingency/tech.md §4 */
 export interface ContingencyPlan {
   id: string
-  referenceNo: string           // e.g. "CP-0001"
+  referenceNo: string              // e.g. "CP-0001"
   criticalActivity: string
-  scenario: string              // "Scenario / Trigger"
+  scenario: string
   ownerId: string
-  status: ContingencyStatus
   actionsToReduceEffect: string
-  responsibilities: string      // "Responsibilities/Authorities"
-  communications: string        // "Internal & External Communication"
+  responsibilities: string
+  communications: string
   temporaryQualityControls: string
   recoveryRestartCriteria: string
   planLocationLink?: string
@@ -558,16 +565,16 @@ export interface ContingencyPlan {
   lastTestDate?: string
   testMethod?: TestMethod
   testResultEvidence?: string
-  nextTestDue?: string
-  testHistory: ContingencyTestRecord[]
+  nextTestDue: string
+  status: ContingencyStatus
   lastReviewDate?: string
   notes?: string
+  testHistory: ContingencyTestRecord[]
   raisedById: string
   raisedDate: string
   lastModifiedDate: string
 }
 
-/** Derived: overdue test = nextTestDue < today AND status is active/monitoring */
 export function isTestOverdue(plan: ContingencyPlan): boolean {
   if (!plan.nextTestDue) return false
   if (plan.status !== 'active' && plan.status !== 'monitoring') return false
@@ -583,10 +590,10 @@ export const CONTINGENCY_STATUS_LABELS: Record<ContingencyStatus, string> = {
 }
 
 export const TEST_FREQUENCY_LABELS: Record<TestFrequency, string> = {
-  monthly:      'Monthly',
-  quarterly:    'Quarterly (3 months)',
-  bi_annually:  'Bi-annually (6 months)',
-  annually:     'Annually (12 months)',
+  monthly:     'Monthly',
+  quarterly:   'Quarterly',
+  bi_annually: 'Bi-annually',
+  annually:    'Annually',
 }
 
 export const TEST_METHOD_LABELS: Record<TestMethod, string> = {

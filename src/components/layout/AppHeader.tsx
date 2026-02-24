@@ -19,8 +19,6 @@ function getBreadcrumbs(page: AppPage): BreadcrumbEntry[] {
     case 'confidential-risks':   return [{ label: 'Risk Register', page: 'register' }, { label: 'Confidential' }]
     case 'opportunity-register': return [{ label: 'Opportunities' }, { label: 'Register' }]
     case 'opportunity-detail':   return [{ label: 'Opportunities' }, { label: 'Detail' }]
-    case 'contingency-register': return [{ label: 'Contingency Plans' }, { label: 'Register' }]
-    case 'contingency-detail':   return [{ label: 'Contingency Plans' }, { label: 'Detail' }]
     case 'approvals':            return [{ label: 'Approvals' }]
     case 'risk-packs':           return [{ label: 'Risk Packs' }]
     case 'risk-pack-detail':     return [{ label: 'Risk Packs', page: 'risk-packs' }, { label: 'Pack Detail' }]
@@ -37,18 +35,18 @@ export function AppHeader() {
 
   return (
     <header className="app-header">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+      <div className="app-header-left">
         <SidebarTrigger />
         <Breadcrumb>
           <BreadcrumbList>
             {crumbs.map((crumb, i) => (
-              <span key={crumb.label} style={{ display: 'contents' }}>
+              <span key={crumb.label} className="app-header-crumb-wrap">
                 {i > 0 && <BreadcrumbSeparator />}
                 <BreadcrumbItem>
                   {i < crumbs.length - 1 && crumb.page ? (
                     <BreadcrumbLink
                       onClick={() => navigate({ page: crumb.page! })}
-                      style={{ cursor: 'pointer' }}
+                      className="app-header-crumb-link"
                     >
                       {crumb.label}
                     </BreadcrumbLink>
@@ -63,8 +61,8 @@ export function AppHeader() {
       </div>
 
       <div className="header-user">
-        <Avatar style={{ width: 32, height: 32 }}>
-          <AvatarFallback style={{ fontSize: '0.75rem', fontWeight: 600 }}>
+        <Avatar className="header-avatar">
+          <AvatarFallback className="header-avatar-fallback">
             {currentUser.initials}
           </AvatarFallback>
         </Avatar>

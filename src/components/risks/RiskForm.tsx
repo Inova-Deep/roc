@@ -10,9 +10,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Calendar } from '@/components/ui/calendar'
 import { useApp } from '@/context/AppContext'
-import { RatingBadge, RATING_COLORS } from '@/components/shared/RatingBadge'
+import { RatingBadge } from '@/components/shared/RatingBadge'
 import {
   type Risk, type LikelihoodScore, type ImpactScore, type RiskCategory,
+  type RatingLabel,
   RISK_MATRIX, IMPACT_LABELS, LIKELIHOOD_LABELS, CATEGORY_LABELS,
   REVIEW_CADENCE_DEFAULTS, buildAssessment, requiresPublishApproval,
 } from '@/types'
@@ -58,11 +59,27 @@ export function MatrixDisplay({ likelihood, overallImpact, size = 40 }: {
   overallImpact?: ImpactScore
   size?: number
 }) {
+  const MATRIX_SIZE_CLASS: Record<number, string> = {
+    32: 'matrix-size-sm',
+    36: 'matrix-size-md',
+    40: 'matrix-size-lg',
+  }
+
+  const MATRIX_RATING_CLASS: Record<RatingLabel, string> = {
+    very_low: 'matrix-rating-very-low',
+    low: 'matrix-rating-low',
+    medium: 'matrix-rating-medium',
+    high: 'matrix-rating-high',
+    very_high: 'matrix-rating-very-high',
+    extreme: 'matrix-rating-extreme',
+  }
+
+  const sizeClass = MATRIX_SIZE_CLASS[size] ?? 'matrix-size-lg'
   const cells: React.ReactNode[] = []
   cells.push(<div key="corner" />)
   for (let i = 1; i <= 5; i++) {
     cells.push(
-      <div key={`ilbl-${i}`} style={{ textAlign: 'center', fontSize: '0.625rem', color: 'var(--text-caption)', paddingBottom: 2, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+      <div key={`ilbl-${i}`} className="matrix-index-label-top">
         {i}
       </div>
     )
@@ -70,28 +87,24 @@ export function MatrixDisplay({ likelihood, overallImpact, size = 40 }: {
   for (let l = 5; l >= 1; l--) {
     const lScore = l as LikelihoodScore
     cells.push(
-      <div key={`llbl-${l}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 3, fontSize: '0.625rem', color: 'var(--text-caption)' }}>
+      <div key={`llbl-${l}`} className="matrix-index-label-left">
         {l}
       </div>
     )
     for (let i = 1; i <= 5; i++) {
       const iScore = i as ImpactScore
-      const { bg } = RATING_COLORS[RISK_MATRIX[lScore][iScore]]
+      const label = RISK_MATRIX[lScore][iScore]
       const isSelected = lScore === likelihood && iScore === overallImpact
       cells.push(
         <div
           key={`${l}-${i}`}
-          className={`matrix-cell${isSelected ? ' matrix-cell-selected' : ''}`}
-          style={{ background: bg, height: size }}
+          className={`matrix-cell ${MATRIX_RATING_CLASS[label]}${isSelected ? ' matrix-cell-selected' : ''}`}
         />
       )
     }
   }
   return (
-    <div
-      className="matrix-grid"
-      style={{ gridTemplateColumns: `20px repeat(5, ${size}px)`, width: `calc(20px + 5 * ${size}px + 5 * 3px)` }}
-    >
+    <div className={`matrix-grid ${sizeClass}`}>
       {cells}
     </div>
   )
@@ -227,12 +240,12 @@ export function RiskForm({ mode, initialRisk, onSuccess, onCancel }: RiskFormPro
       <div className="page-header">
         <div>
           <h1 className="page-title">{mode === 'create' ? 'New Risk' : 'Edit Risk'}</h1>
-          {assessment && <div style={{ marginTop: 4 }}><RatingBadge label={assessment.label} score={assessment.score} /></div>}
+          {assessment && <div className="risk-form-assessment-chip"><RatingBadge label={assessment.label} score={assessment.score} /></div>}
         </div>
         <Button variant="outline" onClick={onCancel}>Cancel</Button>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+      <div className="risk-form-stack">
 
         {/* ── Section A: Basic information ──────────────────────────────────── */}
         <div className="detail-section">
@@ -315,12 +328,12 @@ export function RiskForm({ mode, initialRisk, onSuccess, onCancel }: RiskFormPro
         {/* ── Section B: Inherent assessment ───────────────────────────────── */}
         <div className="detail-section">
           <p className="form-section-title">Inherent Risk Assessment</p>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 'var(--space-xl)', alignItems: 'start' }}>
+          <div className="risk-assessment-layout">
             <div>
-              <p style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-body)', marginBottom: 'var(--space-sm)' }}>
+              <p className="risk-assessment-subtitle">
                 Impact by Dimension
               </p>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-sm)', marginBottom: 'var(--space-md)' }}>
+              <div className="risk-impact-grid">
                 <ImpactSelect label="Quality (Q)" value={impactQ} onChange={setImpactQ} error={errors.impactQ} />
                 <ImpactSelect label="Health & Safety (H)" value={impactH} onChange={setImpactH} error={errors.impactH} />
                 <ImpactSelect label="Safety (S)" value={impactS} onChange={setImpactS} error={errors.impactS} />
@@ -328,49 +341,49 @@ export function RiskForm({ mode, initialRisk, onSuccess, onCancel }: RiskFormPro
               </div>
 
               {overallImpact && (
-                <p style={{ fontSize: '0.8125rem', color: 'var(--text-caption)', marginBottom: 'var(--space-md)' }}>
+                <p className="risk-impact-overall">
                   Overall impact: <strong>{overallImpact} — {IMPACT_LABELS[overallImpact]}</strong>
                 </p>
               )}
 
-              <p style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-body)', marginBottom: 'var(--space-xs)' }}>
+              <p className="risk-assessment-subtitle risk-assessment-subtitle-tight">
                 Likelihood
               </p>
-              {errors.likelihood && <p className="form-error" style={{ marginBottom: 4 }}>{errors.likelihood}</p>}
-              <div style={{ display: 'flex', gap: 'var(--space-xs)' }}>
+              {errors.likelihood && <p className="form-error risk-likelihood-error">{errors.likelihood}</p>}
+              <div className="risk-likelihood-row">
                 {([1, 2, 3, 4, 5] as LikelihoodScore[]).map(l => (
-                  <button
+                  <Button
                     key={l}
                     type="button"
-                    className={`likelihood-btn${likelihood === l ? ' likelihood-btn-selected' : ''}`}
+                    variant="outline"
+                    className={`likelihood-btn risk-likelihood-btn${likelihood === l ? ' likelihood-btn-selected' : ''}`}
                     onClick={() => setLikelihood(l)}
-                    style={{ flex: 1 }}
                   >
-                    <div style={{ fontWeight: 700, fontSize: '1.125rem' }}>{l}</div>
-                    <div style={{ fontSize: '0.625rem', marginTop: 2, opacity: 0.8 }}>{LIKELIHOOD_LABELS[l].split(' ')[0]}</div>
-                  </button>
+                    <div className="risk-likelihood-value">{l}</div>
+                    <div className="risk-likelihood-label">{LIKELIHOOD_LABELS[l].split(' ')[0]}</div>
+                  </Button>
                 ))}
               </div>
 
               {assessment && (
-                <div style={{ marginTop: 'var(--space-md)', padding: 'var(--space-sm) var(--space-md)', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '0.8125rem', color: 'var(--text-caption)' }}>Inherent Rating:</span>
+                <div className="risk-assessment-result">
+                  <span className="risk-assessment-result-label">Inherent Rating:</span>
                   <RatingBadge label={assessment.label} score={assessment.score} />
-                  <span style={{ fontSize: '0.8125rem', color: 'var(--text-caption)' }}>({likelihood} × {overallImpact} = {assessment.score}/25)</span>
+                  <span className="risk-assessment-result-score">({likelihood} × {overallImpact} = {assessment.score}/25)</span>
                 </div>
               )}
             </div>
 
             <div>
-              <p style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-body)', marginBottom: 'var(--space-sm)' }}>
+              <p className="risk-assessment-subtitle">
                 Risk Matrix
               </p>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                <p style={{ fontSize: '0.625rem', color: 'var(--text-caption)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              <div className="risk-matrix-wrap">
+                <p className="risk-matrix-axis-label">
                   Impact →
                 </p>
                 <MatrixDisplay likelihood={likelihood} overallImpact={overallImpact} size={36} />
-                <p style={{ fontSize: '0.625rem', color: 'var(--text-caption)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                <p className="risk-matrix-axis-label">
                   Likelihood ↑
                 </p>
               </div>
@@ -379,9 +392,9 @@ export function RiskForm({ mode, initialRisk, onSuccess, onCancel }: RiskFormPro
         </div>
 
         {/* ── Residual note ─────────────────────────────────────────────────── */}
-        <div style={{ padding: 'var(--space-md)', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)', border: 'var(--border-subtle)', display: 'flex', alignItems: 'flex-start', gap: 'var(--space-sm)' }}>
-          <Info className="icon-sm" style={{ color: 'var(--text-caption)', flexShrink: 0, marginTop: 1 }} />
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-caption)', margin: 0 }}>
+        <div className="risk-residual-note">
+          <Info className="icon-sm risk-residual-note-icon" />
+          <p className="risk-residual-note-text">
             Residual risk scoring is not required now. It will be mandatory before closing the risk.
           </p>
         </div>
@@ -389,9 +402,9 @@ export function RiskForm({ mode, initialRisk, onSuccess, onCancel }: RiskFormPro
         {/* ── Section D: Confidentiality ────────────────────────────────────── */}
         <div className="detail-section">
           <p className="form-section-title">Confidentiality</p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', marginBottom: isConfidential ? 'var(--space-md)' : 0 }}>
+          <div className={`risk-confidential-toggle${isConfidential ? ' risk-confidential-toggle-spaced' : ''}`}>
             <Switch checked={isConfidential} onCheckedChange={setIsConfidential} id="conf-switch" />
-            <Label htmlFor="conf-switch" className="form-label" style={{ cursor: 'pointer' }}>
+            <Label htmlFor="conf-switch" className="form-label risk-confidential-label">
               Mark as Confidential
             </Label>
           </div>
@@ -411,7 +424,7 @@ export function RiskForm({ mode, initialRisk, onSuccess, onCancel }: RiskFormPro
           <div className="form-grid">
             <div className="form-field">
               <Label className="form-label">Review Cadence</Label>
-              <p style={{ fontSize: '0.9375rem', color: cadence ? 'var(--text-heading)' : 'var(--text-caption)', padding: '8px 12px', border: 'var(--border-subtle)', borderRadius: 'var(--radius-md)' }}>
+              <p className={`risk-review-cadence${cadence ? ' risk-review-cadence-ready' : ''}`}>
                 {cadence
                   ? `Every ${cadence} week${cadence !== 1 ? 's' : ''} (${assessment!.label.replace('_', ' ')} default)`
                   : 'Set rating above to auto-populate'}
@@ -436,7 +449,7 @@ export function RiskForm({ mode, initialRisk, onSuccess, onCancel }: RiskFormPro
 
         {/* ── Approval notice ───────────────────────────────────────────────── */}
         {needsApproval && (
-          <div style={{ padding: 'var(--space-md)', background: 'oklch(0.97 0.02 58)', border: '1px solid oklch(0.87 0.07 58)', borderRadius: 'var(--radius-md)', fontSize: '0.875rem', color: 'oklch(0.40 0.10 55)' }}>
+          <div className="risk-approval-notice">
             This rating requires Approver approval before publishing. It will be saved and submitted for review.
           </div>
         )}

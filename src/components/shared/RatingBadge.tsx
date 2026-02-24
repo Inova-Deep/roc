@@ -15,13 +15,18 @@ interface RatingBadgeProps {
   score?: number
 }
 
+const RATING_BADGE_CLASS: Record<RatingLabel, string> = {
+  very_low: 'rating-very-low',
+  low: 'rating-low',
+  medium: 'rating-medium',
+  high: 'rating-high',
+  very_high: 'rating-very-high',
+  extreme: 'rating-extreme',
+}
+
 export function RatingBadge({ label, score }: RatingBadgeProps) {
-  const { bg, color } = RATING_COLORS[label]
   return (
-    <span
-      className="badge"
-      style={{ background: bg, color }}
-    >
+    <span className={`badge ${RATING_BADGE_CLASS[label]}`}>
       {RATING_LABEL_DISPLAY[label]}{score !== undefined ? ` · ${score}` : ''}
     </span>
   )

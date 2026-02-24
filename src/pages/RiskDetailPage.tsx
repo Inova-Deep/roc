@@ -71,7 +71,7 @@ function LifecycleStrip({ status }: { status: Risk['status'] }) {
           : isActive ? 'status-step status-step-active'
           : 'status-step status-step-future'
         return (
-          <span key={step.key} style={{ display: 'flex', alignItems: 'center' }}>
+          <span key={step.key} className="lifecycle-step-wrap">
             <span className={cls}>
               {isDone && <Check className="icon-xs" />}
               {step.label}
@@ -90,8 +90,8 @@ function AssessmentCard({ label, assessment }: { label: string; assessment?: Ris
   if (!assessment) {
     return (
       <div className="assessment-card">
-        <p style={{ fontWeight: 600, marginBottom: 'var(--space-sm)', color: 'var(--text-heading)' }}>{label}</p>
-        <div className="empty-state" style={{ padding: 'var(--space-lg)' }}>
+        <p className="assessment-card-title assessment-card-title-compact">{label}</p>
+        <div className="empty-state assessment-empty-state">
           <p className="empty-state-text">Not yet recorded</p>
         </div>
       </div>
@@ -101,10 +101,10 @@ function AssessmentCard({ label, assessment }: { label: string; assessment?: Ris
   const I = assessment.overallImpact as ImpactScore
   return (
     <div className="assessment-card">
-      <p style={{ fontWeight: 600, marginBottom: 'var(--space-md)', color: 'var(--text-heading)' }}>{label}</p>
-      <div style={{ display: 'flex', gap: 'var(--space-lg)', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <p className="assessment-card-title">{label}</p>
+      <div className="assessment-layout-row">
         <MatrixDisplay likelihood={L} overallImpact={I} size={32} />
-        <div style={{ flex: 1, minWidth: 160 }}>
+        <div className="assessment-details-col">
           <div className="impact-row">
             <span className="impact-dim">L</span>
             <span>{assessment.likelihood} — {LIKELIHOOD_LABELS[assessment.likelihood as LikelihoodScore]}</span>
@@ -127,11 +127,11 @@ function AssessmentCard({ label, assessment }: { label: string; assessment?: Ris
           </div>
         </div>
       </div>
-      <div style={{ marginTop: 'var(--space-md)', display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+      <div className="assessment-score-row">
         <RatingBadge label={assessment.label} score={assessment.score} />
-        <span style={{ fontSize: '0.8125rem', color: 'var(--text-caption)' }}>Score {assessment.score}/25</span>
+        <span className="assessment-score-caption">Score {assessment.score}/25</span>
       </div>
-      <Progress value={(assessment.score / 25) * 100} style={{ marginTop: 'var(--space-sm)', height: 6 }} />
+      <Progress className="assessment-progress" value={(assessment.score / 25) * 100} />
     </div>
   )
 }
@@ -166,7 +166,7 @@ function AddActionDialog({ open, onClose, onAdd, allUsers }: {
     <Dialog open={open} onOpenChange={v => { if (!v) onClose() }}>
       <DialogContent>
         <DialogHeader><DialogTitle>Add Mitigation Action</DialogTitle></DialogHeader>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)', paddingTop: 'var(--space-sm)' }}>
+        <div className="dialog-form-stack">
           <div className="form-field">
             <Label className="form-label">Title *</Label>
             <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="What needs to be done?" />
@@ -243,15 +243,15 @@ function RecordReviewDialog({ open, onClose, onSave }: {
     <Dialog open={open} onOpenChange={v => { if (!v) onClose() }}>
       <DialogContent>
         <DialogHeader><DialogTitle>Record Review</DialogTitle></DialogHeader>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)', paddingTop: 'var(--space-sm)' }}>
+        <div className="dialog-form-stack">
           {[
             { id: 'ctx',  label: 'Context changed?',        val: contextChanged, set: setContextChanged },
             { id: 'scr',  label: 'Scoring update needed?',  val: scoringUpdate,  set: setScoringUpdate },
             { id: 'nact', label: 'New actions required?',   val: newActions,     set: setNewActions },
           ].map(r => (
-            <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+            <div key={r.id} className="switch-row">
               <Switch id={r.id} checked={r.val} onCheckedChange={r.set} />
-              <Label htmlFor={r.id} className="form-label" style={{ cursor: 'pointer' }}>{r.label}</Label>
+              <Label htmlFor={r.id} className="form-label switch-label-click">{r.label}</Label>
             </div>
           ))}
           <div className="form-field">
@@ -313,8 +313,8 @@ function ResidualDialog({ open, onClose, onSave }: {
     <Dialog open={open} onOpenChange={v => { if (!v) onClose() }}>
       <DialogContent>
         <DialogHeader><DialogTitle>Record Residual Assessment</DialogTitle></DialogHeader>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)', paddingTop: 'var(--space-sm)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-sm)' }}>
+        <div className="dialog-form-stack">
+          <div className="residual-impact-grid">
             {([['Q', iQ, setIQ], ['H', iH, setIH], ['S', iS, setIS], ['E', iE, setIE]] as [string, ImpactScore | undefined, (v: ImpactScore) => void][]).map(([dim, val, set]) => (
               <div key={dim} className="form-field">
                 <Label className="form-label">Impact {dim}</Label>
@@ -329,16 +329,22 @@ function ResidualDialog({ open, onClose, onSave }: {
           </div>
           <div className="form-field">
             <Label className="form-label">Likelihood</Label>
-            <div style={{ display: 'flex', gap: 'var(--space-xs)' }}>
+            <div className="residual-likelihood-row">
               {([1,2,3,4,5] as LikelihoodScore[]).map(n => (
-                <button key={n} type="button" className={`likelihood-btn${l === n ? ' likelihood-btn-selected' : ''}`} onClick={() => setL(n)} style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700 }}>{n}</div>
-                </button>
+                <Button
+                  key={n}
+                  type="button"
+                  variant="outline"
+                  className={`likelihood-btn residual-likelihood-btn${l === n ? ' likelihood-btn-selected' : ''}`}
+                  onClick={() => setL(n)}
+                >
+                  <div className="residual-likelihood-value">{n}</div>
+                </Button>
               ))}
             </div>
           </div>
           {assessment && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', padding: 'var(--space-sm)', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)' }}>
+            <div className="residual-assessment-chip">
               <RatingBadge label={assessment.label} score={assessment.score} />
             </div>
           )}
@@ -512,14 +518,14 @@ function RiskDetailView({ risk }: { risk: Risk }) {
     <div>
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div className="detail-header">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-sm)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', minWidth: 0 }}>
+        <div className="detail-header-row">
+          <div className="detail-header-left">
             <Button variant="ghost" size="sm" onClick={() => navigate({ page: 'register' })}>
               <ArrowLeft className="icon-sm" /> Back
             </Button>
-            <span className="ref-cell" style={{ fontSize: '0.875rem' }}>{risk.referenceNo}</span>
+            <span className="ref-cell detail-ref">{risk.referenceNo}</span>
             {risk.isConfidential && (
-              <span className="badge badge-neutral" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span className="badge badge-neutral detail-confidential-pill">
                 <Lock className="icon-xs" /> Confidential
               </span>
             )}
@@ -542,7 +548,7 @@ function RiskDetailView({ risk }: { risk: Risk }) {
             )}
             {isExpert && risk.status === 'monitoring' && (
               prereqsMet
-                ? <Button onClick={() => confirm('closure')}>Submit for Closure</Button>
+                ? <Button onClick={() => triggerConfirm('closure')}>Submit for Closure</Button>
                 : <Button variant="outline" onClick={() => setClosureNotesOpen(true)}>Prepare Closure</Button>
             )}
             {/* Approver actions */}
@@ -564,7 +570,7 @@ function RiskDetailView({ risk }: { risk: Risk }) {
           </div>
         </div>
 
-        <h1 className="page-title" style={{ marginTop: 'var(--space-sm)', marginBottom: 'var(--space-xs)' }}>{risk.title}</h1>
+        <h1 className="page-title detail-title">{risk.title}</h1>
         <div className="detail-meta">
           <span>{CATEGORY_LABELS[risk.category]}</span>
           <span className="detail-meta-sep">·</span>
@@ -593,29 +599,29 @@ function RiskDetailView({ risk }: { risk: Risk }) {
 
         {/* ── Overview ──────────────────────────────────────────────────────── */}
         <TabsContent value="overview">
-          <div className="detail-layout" style={{ marginTop: 'var(--space-md)' }}>
+          <div className="detail-layout detail-layout-spaced">
             <div className="detail-main">
               <div className="detail-section">
                 <p className="detail-section-title">Description</p>
-                <p style={{ whiteSpace: 'pre-wrap', color: 'var(--text-body)', lineHeight: 1.6 }}>{risk.description}</p>
+                <p className="detail-body detail-body-prewrap">{risk.description}</p>
               </div>
               <div className="detail-section">
                 <p className="detail-section-title">Existing Controls</p>
-                <p style={{ whiteSpace: 'pre-wrap', color: 'var(--text-body)', lineHeight: 1.6 }}>{risk.existingControls}</p>
+                <p className="detail-body detail-body-prewrap">{risk.existingControls}</p>
               </div>
               {risk.isConfidential && (
-                <div className="detail-section" style={{ borderColor: 'oklch(0.88 0.05 55)', background: 'oklch(0.98 0.01 55)' }}>
-                  <p className="detail-section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div className="detail-section detail-section-confidential">
+                  <p className="detail-section-title detail-section-title-inline">
                     <Lock className="icon-xs" /> Confidentiality
                   </p>
-                  <p style={{ color: 'var(--text-body)' }}>{risk.confidentialReason}</p>
-                  <p className="form-description" style={{ marginTop: 'var(--space-xs)' }}>Visible to Expert, Approver, and Admin only.</p>
+                  <p className="detail-body">{risk.confidentialReason}</p>
+                  <p className="form-description detail-note-top">Visible to Expert, Approver, and Admin only.</p>
                 </div>
               )}
               {risk.closureNotes && (
                 <div className="detail-section">
                   <p className="detail-section-title">Closure Notes</p>
-                  <p style={{ color: 'var(--text-body)' }}>{risk.closureNotes}</p>
+                  <p className="detail-body">{risk.closureNotes}</p>
                 </div>
               )}
             </div>
@@ -664,16 +670,16 @@ function RiskDetailView({ risk }: { risk: Risk }) {
                       {met
                         ? <CheckCircle2 className="icon-xs closure-check-pass" />
                         : <XCircle className="icon-xs closure-check-fail" />}
-                      <span style={{ fontSize: '0.875rem', color: met ? 'var(--text-body)' : 'var(--brand-critical)' }}>{label}</span>
+                      <span className={met ? 'closure-item-label' : 'closure-item-label closure-item-label-fail'}>{label}</span>
                     </div>
                   ))}
                   {!prereqs.residualScored && (
-                    <Button size="sm" variant="outline" style={{ marginTop: 'var(--space-sm)', width: '100%' }} onClick={() => setResidualOpen(true)}>
+                    <Button size="sm" variant="outline" className="closure-action-btn closure-action-btn-spaced" onClick={() => setResidualOpen(true)}>
                       Record Residual Assessment
                     </Button>
                   )}
                   {!prereqs.closureNotesFilled && (
-                    <Button size="sm" variant="outline" style={{ marginTop: 'var(--space-xs)', width: '100%' }} onClick={() => setClosureNotesOpen(true)}>
+                    <Button size="sm" variant="outline" className="closure-action-btn closure-action-btn-tight" onClick={() => setClosureNotesOpen(true)}>
                       Add Closure Notes
                     </Button>
                   )}
@@ -685,12 +691,12 @@ function RiskDetailView({ risk }: { risk: Risk }) {
 
         {/* ── Assessment ────────────────────────────────────────────────────── */}
         <TabsContent value="assessment">
-          <div className="assessment-grid" style={{ marginTop: 'var(--space-md)' }}>
+          <div className="assessment-grid section-top-spaced">
             <AssessmentCard label="Inherent Assessment" assessment={risk.inherent} />
             <AssessmentCard label="Residual Assessment" assessment={risk.residual} />
           </div>
           {isExpert && !risk.residual && (
-            <Button variant="outline" onClick={() => setResidualOpen(true)} style={{ marginTop: 'var(--space-md)' }}>
+            <Button variant="outline" className="section-top-button" onClick={() => setResidualOpen(true)}>
               Record Residual Assessment
             </Button>
           )}
@@ -698,8 +704,8 @@ function RiskDetailView({ risk }: { risk: Risk }) {
 
         {/* ── Actions ───────────────────────────────────────────────────────── */}
         <TabsContent value="actions">
-          <div style={{ marginTop: 'var(--space-md)' }}>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 'var(--space-md)' }}>
+          <div className="section-top-spaced">
+            <div className="section-header-end">
               {isExpert && (
                 <Button size="sm" onClick={() => setAddActionOpen(true)}>
                   <Plus className="icon-sm" /> Add Action
@@ -718,11 +724,11 @@ function RiskDetailView({ risk }: { risk: Risk }) {
                 return (
                   <div key={action.id} className="action-card">
                     <div className="action-card-header">
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={{ fontWeight: 500, color: 'var(--text-heading)', margin: 0 }}>{action.title}</p>
-                        {action.description && <p style={{ fontSize: '0.875rem', color: 'var(--text-body)', marginTop: 2 }}>{action.description}</p>}
+                      <div className="action-main">
+                        <p className="action-title">{action.title}</p>
+                        {action.description && <p className="action-desc">{action.description}</p>}
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xs)', flexShrink: 0 }}>
+                      <div className="action-status-controls">
                         <span className="badge badge-neutral">{ACTION_STATUS_LABELS[action.status]}</span>
                         {isExpert && (
                           <DropdownMenu>
@@ -734,7 +740,7 @@ function RiskDetailView({ risk }: { risk: Risk }) {
                             <DropdownMenuContent align="end">
                               {(['draft', 'in_progress', 'completed', 'verified'] as ActionStatus[]).map(s => (
                                 <DropdownMenuItem key={s} onClick={() => handleActionStatus(action.id, s)}>
-                                  {action.status === s && <Check className="icon-xs" style={{ marginRight: 6 }} />}
+                                  {action.status === s && <Check className="icon-xs action-check-icon" />}
                                   {ACTION_STATUS_LABELS[s]}
                                 </DropdownMenuItem>
                               ))}
@@ -745,12 +751,12 @@ function RiskDetailView({ risk }: { risk: Risk }) {
                     </div>
                     <div className="action-card-meta">
                       {assignee && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <span className="table-avatar" style={{ width: 20, height: 20, fontSize: '0.625rem' }}>{assignee.initials}</span>
+                        <span className="assignee-meta">
+                          <span className="table-avatar assignee-avatar-sm">{assignee.initials}</span>
                           {assignee.name}
                         </span>
                       )}
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <span className="due-meta">
                         <Clock className="icon-xs" />
                         <span className={duePast ? 'overdue-date' : ''}>{fmt(action.dueDate)}</span>
                       </span>
@@ -767,9 +773,9 @@ function RiskDetailView({ risk }: { risk: Risk }) {
 
         {/* ── Reviews ───────────────────────────────────────────────────────── */}
         <TabsContent value="reviews">
-          <div style={{ marginTop: 'var(--space-md)' }}>
+          <div className="section-top-spaced">
             {isExpert && (
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 'var(--space-md)' }}>
+              <div className="section-header-end">
                 <Button size="sm" onClick={() => setReviewOpen(true)}>
                   <Plus className="icon-sm" /> Record Review
                 </Button>
@@ -793,12 +799,12 @@ function RiskDetailView({ risk }: { risk: Risk }) {
                         {review.controlEffectivenessNotes && (
                           <p className="timeline-body">{review.controlEffectivenessNotes}</p>
                         )}
-                        <div style={{ display: 'flex', gap: 'var(--space-sm)', marginTop: 'var(--space-xs)', flexWrap: 'wrap' }}>
+                        <div className="section-badges-row">
                           {review.contextChanged && <span className="badge badge-warning">Context changed</span>}
                           {review.scoringUpdateNeeded && <span className="badge badge-warning">Scoring update needed</span>}
                           {review.newActionsRequired && <span className="badge badge-warning">New actions required</span>}
                         </div>
-                        <p style={{ fontSize: '0.8125rem', color: 'var(--text-caption)', marginTop: 'var(--space-xs)' }}>
+                        <p className="review-next-note">
                           Next review: {fmt(review.nextReviewDate)}
                         </p>
                       </div>
@@ -812,7 +818,7 @@ function RiskDetailView({ risk }: { risk: Risk }) {
 
         {/* ── Approvals ─────────────────────────────────────────────────────── */}
         <TabsContent value="approvals">
-          <div style={{ marginTop: 'var(--space-md)' }}>
+          <div className="section-top-spaced">
             {risk.approvalDecisions.length === 0 ? (
               <div className="empty-state">
                 <CheckCircle2 className="empty-state-icon icon-md" />
@@ -830,8 +836,8 @@ function RiskDetailView({ risk }: { risk: Risk }) {
                     <div key={d.id} className="timeline-item">
                       <div className={`timeline-dot${!d.decision ? ' timeline-dot-neutral' : ''}`} />
                       <div className="timeline-content">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
-                          <p className="timeline-title" style={{ textTransform: 'capitalize' }}>{d.type} approval</p>
+                        <div className="approval-head-row">
+                          <p className="timeline-title timeline-title-cap">{d.type} approval</p>
                           <span className={`badge ${badge}`}>{d.decision ?? 'Pending'}</span>
                         </div>
                         <p className="timeline-date">Requested by {requester?.name ?? '—'} on {fmt(d.requestedDate)}</p>
@@ -840,7 +846,7 @@ function RiskDetailView({ risk }: { risk: Risk }) {
                             {d.decision === 'approved' ? 'Approved' : 'Rejected'} by {decider?.name ?? '—'} on {fmt(d.decidedDate)}
                           </p>
                         )}
-                        {d.notes && <p className="timeline-body" style={{ fontStyle: 'italic' }}>{d.notes}</p>}
+                        {d.notes && <p className="timeline-body timeline-note-italic">{d.notes}</p>}
                       </div>
                     </div>
                   )
@@ -853,7 +859,7 @@ function RiskDetailView({ risk }: { risk: Risk }) {
         {/* ── Audit ─────────────────────────────────────────────────────────── */}
         {isExpert && (
           <TabsContent value="audit">
-            <div style={{ marginTop: 'var(--space-md)' }}>
+            <div className="section-top-spaced">
               <div className="timeline">
                 {[
                   { id: 'raised', date: risk.raisedDate, title: 'Risk raised', by: allUsers.find(u => u.id === risk.raisedById)?.name },
@@ -910,7 +916,7 @@ function RiskDetailView({ risk }: { risk: Risk }) {
           <DialogHeader>
             <DialogTitle>Reject {rejectType === 'publish' ? 'Publish' : 'Closure'}</DialogTitle>
           </DialogHeader>
-          <div className="form-field" style={{ padding: 'var(--space-sm) 0' }}>
+          <div className="form-field dialog-field-block">
             <Label className="form-label">Rejection Notes</Label>
             <Textarea value={rejectNotes} onChange={e => setRejectNotes(e.target.value)} rows={3} placeholder="Reason for rejection…" />
           </div>
@@ -925,7 +931,7 @@ function RiskDetailView({ risk }: { risk: Risk }) {
       <Dialog open={closureNotesOpen} onOpenChange={v => { if (!v) setClosureNotesOpen(false) }}>
         <DialogContent>
           <DialogHeader><DialogTitle>Closure Notes</DialogTitle></DialogHeader>
-          <div className="form-field" style={{ padding: 'var(--space-sm) 0' }}>
+          <div className="form-field dialog-field-block">
             <Label className="form-label">Notes</Label>
             <Textarea value={closureNotes} onChange={e => setClosureNotes(e.target.value)} rows={4} placeholder="Describe the closure rationale…" />
           </div>
@@ -986,10 +992,10 @@ export function RiskDetailPage() {
 
   if (!risk) {
     return (
-      <div className="empty-state" style={{ minHeight: '60vh' }}>
+      <div className="empty-state empty-state-tall">
         <AlertCircle className="empty-state-icon icon-lg" />
         <p className="empty-state-text">Risk not found.</p>
-        <Button variant="outline" onClick={() => navigate({ page: 'register' })} style={{ marginTop: 'var(--space-md)' }}>
+        <Button variant="outline" className="empty-state-back-btn" onClick={() => navigate({ page: 'register' })}>
           Back to Register
         </Button>
       </div>
@@ -999,10 +1005,10 @@ export function RiskDetailPage() {
   const canViewConfidential = ['expert', 'approver', 'admin'].includes(currentUser.role)
   if (risk.isConfidential && !canViewConfidential) {
     return (
-      <div className="empty-state" style={{ minHeight: '60vh' }}>
+      <div className="empty-state empty-state-tall">
         <Lock className="empty-state-icon icon-lg" />
         <p className="empty-state-text">You do not have access to this risk.</p>
-        <Button variant="outline" onClick={() => navigate({ page: 'register' })} style={{ marginTop: 'var(--space-md)' }}>
+        <Button variant="outline" className="empty-state-back-btn" onClick={() => navigate({ page: 'register' })}>
           Back to Register
         </Button>
       </div>
