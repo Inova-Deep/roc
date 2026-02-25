@@ -263,6 +263,11 @@
 @media (max-width: 700px)  { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px)  { .kpi-grid { grid-template-columns: 1fr; } }
 
+/* ── Tabs scroll wrapper ─────────────────────────────────────────────────────── */
+
+.tabs-scroll-wrap                      { width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tabs-scroll-wrap::-webkit-scrollbar   { display: none; }
+
 /* ── Dense table ─────────────────────────────────────────────────────────────── */
 
 .dense-table              { width: 100%; font-size: 0.875rem; }
@@ -940,4 +945,52 @@
 
 @media (max-width: 768px) {
   .pack-item-tailoring-grid { grid-template-columns: 1fr; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOBILE — ≤640px  (single source of truth for small-screen overrides)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 640px) {
+
+  /* ── App shell ── */
+  .app-main { padding: var(--space-md); }
+
+  /* ── Page header ── */
+  .page-title              { font-size: 1.375rem; }
+  .page-header             { align-items: flex-start; }
+  .page-header-actions     { width: 100%; flex-wrap: wrap; }
+  .page-header-actions > * { flex: 1; min-width: 0; justify-content: center; }
+
+  /* ── Filter bar (register pages) ── */
+  .filter-bar              { flex-direction: column; align-items: stretch; padding: var(--space-sm) var(--space-md); }
+  .filter-search           { width: 100%; }
+  .filter-select-wide      { width: 100%; }
+  .filter-select-medium    { width: 100%; }
+  .filter-bar-checkboxes   { flex-wrap: wrap; gap: var(--space-sm); }
+
+  /* ── Table scroll containers ──
+     Tables are wide; let them scroll horizontally rather than squash.         */
+  .data-card-content          { overflow-x: auto; }
+  .opportunity-table-wrap     { overflow-x: auto; }
+  .actions-table-wrap         { overflow-x: auto; }
+  .dense-table                { min-width: 640px; }
+  .opportunity-register-table { min-width: 720px; }
+  .actions-register-table     { min-width: 680px; }
+
+  /* ── Approval cards ── */
+  .approval-card            { padding: var(--space-md); }
+  .approval-card-header     { flex-direction: column; gap: var(--space-sm); }
+  .approval-card-footer     { flex-direction: column; align-items: stretch; gap: var(--space-sm); }
+  .approval-card-actions    { flex-direction: column; }
+  .approval-card-actions > * { width: 100%; justify-content: center; }
+  .approval-card-stats      { flex-wrap: wrap; gap: var(--space-sm); }
+  .role-notice              { align-self: auto; }
+
+  /* ── Summary chip strips ── */
+  .actions-summary-strip    { grid-template-columns: 1fr 1fr; }
+
+  /* ── Dashboard ── */
+  .dashboard-lower-grid     { gap: var(--space-md); }
+
 }
