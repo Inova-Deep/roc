@@ -153,7 +153,12 @@
 /* ── App layout ──────────────────────────────────────────────────────────────── */
 
 .app-main    { flex: 1; overflow-y: auto; overflow-x: hidden; padding: var(--space-lg); background: var(--bg-app); }
-.app-content { max-width: 1800px; width: 100%; min-width: 0; margin: 0 auto; }
+.app-content { max-width: 1800px; width: 100%; min-width: 0; margin: 0 auto; animation: page-enter 0.18s ease; }
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
 .app-header {
   display: flex;
@@ -245,7 +250,7 @@
 
 /* ── KPI cards ───────────────────────────────────────────────────────────────── */
 
-.kpi-grid                  { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-lg); }
+.kpi-grid                  { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-lg); }
 .kpi-card                  { background: var(--bg-surface); border: var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-md); min-width: 0; }
 .kpi-card-header           { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-sm); }
 .kpi-card-title            { font-size: 0.875rem; font-weight: 600; color: var(--text-heading); line-height: 1.2; margin: 0; }
@@ -254,8 +259,9 @@
 .kpi-card-change-positive  { color: var(--brand-success); }
 .kpi-card-change-negative  { color: var(--brand-critical); }
 
-@media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 768px)  { .kpi-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px)  { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px)  { .kpi-grid { grid-template-columns: 1fr; } }
 
 /* ── Dense table ─────────────────────────────────────────────────────────────── */
 
@@ -569,11 +575,11 @@
 
 /* ── Dashboard bottom grid ───────────────────────────────────────────────────── */
 
-.dashboard-page      { max-width: 1360px; width: 100%; min-width: 0; margin: 0 auto; }
+.dashboard-page      { width: 100%; min-width: 0; }
 .dashboard-lower-grid { display: grid; grid-template-columns: 3fr 2fr; gap: var(--space-lg); align-items: start; min-width: 0; }
 .dashboard-right-stack { display: flex; flex-direction: column; gap: var(--space-lg); min-width: 0; }
 
-@media (max-width: 1200px) { .dashboard-lower-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .dashboard-lower-grid { grid-template-columns: 1fr; } }
 
 /* Top risks table */
 .top-risks-content   { padding: 0; }

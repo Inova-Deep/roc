@@ -6,6 +6,7 @@ import {
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup,
   SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
+  useSidebar,
 } from '@/components/ui/sidebar'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -59,12 +60,14 @@ function NavItem({ icon, label, page, badgeCount, badgeVariant, activePage, onNa
 
 export function AppSidebar() {
   const { view, navigate, currentUser, setCurrentUser, allUsers, stats, resetData, suggestions } = useApp()
+  const { isMobile, setOpenMobile } = useSidebar()
   const activePage = view.page
 
   const [resetOpen, setResetOpen] = useState(false)
 
   function onNavigate(page: AppPage) {
     navigate({ page })
+    if (isMobile) setOpenMobile(false)
   }
 
   const totalApprovalsBadge =
