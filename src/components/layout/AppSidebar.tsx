@@ -82,7 +82,7 @@ export function AppSidebar() {
       {/* Brand */}
       <div className="sidebar-brand">
         <span className="sidebar-brand-title">
-          DML QHSE
+          DML ROC
         </span>
         <span className="sidebar-brand-subtitle">
           Deep Manufacturing Ltd

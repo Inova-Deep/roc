@@ -25,7 +25,7 @@ function getBreadcrumbs(page: AppPage): BreadcrumbEntry[] {
     case 'actions':              return [{ label: 'Actions' }]
     case 'reports':              return [{ label: 'Reports' }]
     case 'admin':                return [{ label: 'Admin' }]
-    default:                     return [{ label: 'DML QHSE' }]
+    default:                     return [{ label: 'DML | ROC' }]
   }
 }
 
